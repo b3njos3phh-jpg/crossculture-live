@@ -7,7 +7,7 @@
 const PRODUCTS = [
   {
     name: "Walk by Faith",
-    price: "Rp 180.000",
+    price: "Rp 175.000",
     tag: "",
     image: "assets/products/walk-by-faith.jpg",
     gallery: ["", "", ""]
