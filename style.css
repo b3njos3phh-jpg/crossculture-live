@@ -716,8 +716,8 @@ img {
   justify-content: center;
   font-family: 'Manrope', sans-serif;
   font-weight: 800;
-  font-size: 3.6rem;
-  color: rgba(15, 39, 71, 0.1);
+  font-size: 4.4rem;
+  color: rgba(15, 39, 71, 0.2);
 }
 
 .product-card__tag {
@@ -1310,6 +1310,15 @@ img {
   letter-spacing: 0.05em;
   max-width: 220px;
   line-height: 1.5;
+}
+
+.qv-slide__letter {
+  font-family: 'Manrope', sans-serif;
+  font-size: 5.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(15, 39, 71, 0.2);
+  user-select: none;
 }
 
 .qv-arrow {

@@ -9,28 +9,28 @@ const PRODUCTS = [
     name: "Walk by Faith",
     price: "Rp 175.000",
     tag: "",
-    image: "assets/products/walk-by-faith.jpg",
+    image: "",
     gallery: ["", "", ""]
   },
   {
     name: "Jesus Loves You Tee",
     price: "Rp 175.000",
     tag: "",
-    image: "assets/products/jesus-loves-you.jpg",
+    image: "",
     gallery: ["", "", ""]
   },
   {
     name: "Rooted in Christ Tee",
     price: "Rp 175.000",
     tag: "",
-    image: "assets/products/rooted-in-christ.jpg",
+    image: "",
     gallery: ["", "", ""]
   },
   {
     name: "Romans 8:37 Tee",
     price: "Rp 175.000",
     tag: "",
-    image: "assets/products/romans-8-37.jpg",
+    image: "",
     gallery: ["", "", ""]
   },
   {
@@ -257,7 +257,8 @@ viewAllBtn && viewAllBtn.addEventListener("click", (e) => {
 let currentSlides = [], currentSlide = 0, currentProductIndex = 0;
 function buildSlide(src, altText) {
   if (src) return `<div class="qv-slide"><img src="${src}" alt="${altText || ""}"></div>`;
-  return `<div class="qv-slide"><div class="qv-slide__placeholder"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Model photo goes here</span></div></div>`;
+  const initial = (altText || "C").trim().charAt(0).toUpperCase();
+  return `<div class="qv-slide"><div class="qv-slide__placeholder"><div class="qv-slide__letter">${initial}</div></div></div>`;
 }
 function renderQV(index) {
   const p = PRODUCTS[index];
