@@ -1,0 +1,12 @@
+# Not part of the published site
+internal/
+lists
+.DS_Store
+
+# Generated deploy folder
+dist/
+
+# Tooling / editor metadata
+.kombai/
+.vscode/
+node_modules/
