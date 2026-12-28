@@ -155,15 +155,15 @@ if (galleryGrid) {
   const GALLERY = [
     { label: "", tall: true,  img: "assets/products/walk-by-faith.jpg",    alt: "Cross Culture 'Walk by Faith' tee worn at a playground" },
     { label: "", tall: false, img: "assets/products/jesus-loves-you.jpg",  alt: "Cross Culture 'Jesus Loves You' tee worn outdoors" },
-    { label: "", tall: false, img: "assets/products/rooted-in-christ.jpg", alt: "Cross Culture 'Rooted in Christ' tee worn on a lawn" },
+    { label: "", tall: false, img: "assets/lifestyle-bench-01.jpg", focus: "50% 0%", alt: "Cross Culture 'Rooted in Christ' tee in black, worn seated on a bench against tropical plants" },
     { label: "", tall: true,  img: "assets/products/romans-8-37.jpg",      alt: "Cross Culture 'Romans 8:37' tee worn beside a garden" },
-    { label: "", tall: false, img: "" },
-    { label: "", tall: false, img: "" },
+    { label: "", tall: false, img: "assets/lifestyle-fence-01.jpg", focus: "50% 0%", alt: "Two friends in Cross Culture tees against a green fence and garden plants in Jakarta" },
+    { label: "", tall: false, img: "assets/lifestyle-swings-01.jpg", focus: "50% 70%", alt: "Two friends in Cross Culture tees on the playground swings at dusk" },
   ];
   const placeholder = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
   galleryGrid.innerHTML = GALLERY.map(g => `
     <div class="gallery-tile reveal ${g.tall ? "tall" : ""}${g.img ? " gallery-tile--filled" : ""}">
-      ${g.img ? `<img class="gallery-tile__img" src="${g.img}" alt="${g.alt || ""}" loading="lazy">` : `<div class="gallery-tile__placeholder">${placeholder}<span>Lifestyle photo coming soon</span></div>`}
+      ${g.img ? `<img class="gallery-tile__img" src="${g.img}" alt="${g.alt || ""}"${g.focus ? ` style="object-position:${g.focus}"` : ""} loading="lazy">` : `<div class="gallery-tile__placeholder">${placeholder}<span>Lifestyle photo coming soon</span></div>`}
       <div class="gallery-tile__overlay"></div>
       ${g.label ? `<span class="gallery-tile__label eyebrow">${g.label}</span>` : ""}
     </div>

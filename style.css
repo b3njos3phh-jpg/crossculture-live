@@ -1285,7 +1285,7 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center center;
 }
 
 .qv-slide__placeholder {
@@ -2779,6 +2779,9 @@ img {
   /* Nothing may push the page sideways. */
   body {
     overflow-x: hidden;
+  }
+  .qv-slide img {
+    object-position: center 20%;
   }
 
   .mission__grid > *,
