@@ -140,50 +140,24 @@ img {
   display: flex;
   align-items: center;
   color: var(--white);
-  gap: 2px;
 }
 
-.logo__cross,
-.logo__culture {
-  font-family: 'Manrope', sans-serif;
-  font-size: 1.2rem;
-  letter-spacing: -0.01em;
-  line-height: 1;
+.nav__logo-img {
+  display: block;
+  height: 40px;
+  width: auto;
+  transition: filter 0.3s var(--ease);
 }
 
-.logo__cross {
-  font-weight: 800;
-  color: var(--white);
-}
-
-.logo__culture {
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.nav.is-scrolled .logo__cross {
-  color: var(--ink);
-}
-
-.nav.is-scrolled .logo__culture {
-  color: rgba(26, 26, 26, 0.75);
+/* Over light sections the mint mark is not legible, so it is flattened to ink. */
+.nav.is-scrolled .nav__logo-img {
+  filter: brightness(0);
 }
 
 @media (min-width: 1024px) {
-  .logo__cross,
-  .logo__culture {
-    font-size: 1.4rem;
+  .nav__logo-img {
+    height: 52px;
   }
-}
-
-/* Logo image rule no longer used (text logo); kept harmless for any legacy refs. */
-.nav__logo-img {
-  display: none;
-}
-
-/* Over light sections the logo flips to ink (replaces the old brightness filter). */
-.nav.is-scrolled .nav__logo-img {
-  filter: none;
 }
 
 .nav__links {
@@ -389,53 +363,6 @@ img {
   background: linear-gradient(to top, rgba(10, 27, 51, 0.9), transparent 55%, rgba(10, 27, 51, 0.2));
 }
 
-/* ---- HERO TEXTURED LAYERS ---- */
-.hero-textured {
-  position: relative;
-  overflow: hidden;
-  background: #13253e;
-}
-
-.hero-textured::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("./image_f8ac8c6a.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0.75;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.hero-textured::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-  z-index: 2;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org' id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
-.hero-textured > * {
-  position: relative;
-  z-index: 3;
-}
-
-.hero-watermark {
-  position: absolute;
-  top: 8%;
-  right: 6%;
-  width: 380px;
-  opacity: 0.05;
-  pointer-events: none;
-  z-index: 2;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
-}
-
 .hero__content {
   position: relative;
   z-index: 2;
@@ -529,26 +456,6 @@ img {
 
 .btn--navy:hover {
   background: var(--navy-dark);
-}
-
-.btn:active {
-  transform: scale(0.97);
-}
-
-.btn__ripple {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
-  transform: scale(0);
-  animation: ripple 0.6s linear;
-  pointer-events: none;
-}
-
-@keyframes ripple {
-  to {
-    transform: scale(4);
-    opacity: 0;
-  }
 }
 
 .btn:disabled {
@@ -997,7 +904,7 @@ img {
 }
 
 .scripture {
-  background: #13253e;
+  background: var(--navy);
   text-align: center;
 }
 
@@ -1189,7 +1096,7 @@ img {
 }
 
 .footer {
-  background: #13253e;
+  background: var(--navy-dark);
   color: rgba(255, 255, 255, 0.7);
   padding: 80px 0 32px;
 }
