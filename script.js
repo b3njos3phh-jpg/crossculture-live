@@ -301,7 +301,7 @@ viewAllBtn && viewAllBtn.addEventListener("click", (e) => {
 let currentSlides = [], currentSlide = 0, currentProductIndex = 0, currentVersionIndex = 0;
 function buildSlide(src, altText) {
   if (src) {
-    const fit = src.includes("size-chart") ? ' style="object-fit:contain;background:#fff;"' : "";
+    const fit = src.includes("size-chart") ? ' style="object-fit:contain;background:#fff;max-width:87%;margin:auto;filter:brightness(1.1);"' : "";
     return `<div class="qv-slide"><img src="${src}" alt="${altText || ""}"${fit}></div>`;
   }
   return `<div class="qv-slide"><div class="qv-slide__placeholder"><div class="qv-slide__letter">${placeholderLetter(altText)}</div></div></div>`;
