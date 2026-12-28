@@ -176,6 +176,7 @@ function scrollToSection(targetId) {
   const el = document.getElementById(targetId);
   if (!el) return;
   if (targetId === "newsletter") { window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); return; }
+  if (targetId === "hero") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const top = el.getBoundingClientRect().top + window.scrollY - OFFSET + 120;
   window.scrollTo({ top, behavior: "smooth" });
 }
