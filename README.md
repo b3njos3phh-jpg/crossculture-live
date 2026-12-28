@@ -110,3 +110,16 @@ and dotfiles are excluded, so your notes can't go public by accident. Drag
 `_headers` is only honoured by Netlify and Cloudflare Pages. Hosts that ignore
 it (GitHub Pages) still get the CSP from the `<meta>` tag in `index.html`, but
 not the other headers.
+
+
+
+Current state:
+
+Clean search icons (all three instances)
+Text logo: CROSS (bold, white) + CULTURE (lighter)
+Hero texture with image_f8ac8c6a.jpg background + grain layer
+#13253e background color for hero, scripture banner, footer
+symbol removed from scripture
+Ripple animation on hero buttons
+Fence image focus at 50% 35%
+Jesus Loves You image focus at 50% 40%
