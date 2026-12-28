@@ -1,5 +1,6 @@
 // Full script.js. Restored interactions and final checkout flow
 'use strict';
+const OFFSET = 80;
 
 /* ================= PRODUCT DATA =================
    Four tees, each in its own set of colourways. Every colourway holds its own
@@ -173,7 +174,10 @@ if (galleryGrid) {
 /* ======= Nav / CTA / Footer links (restored) ======= */
 function scrollToSection(targetId) {
   const el = document.getElementById(targetId);
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
+  if (!el) return;
+  if (targetId === "newsletter") { window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); return; }
+  const top = el.getBoundingClientRect().top + window.scrollY - OFFSET + 120;
+  window.scrollTo({ top, behavior: "smooth" });
 }
 document.querySelectorAll('.nav-link').forEach(link => {
   link.addEventListener('click', (e) => {
