@@ -1366,6 +1366,54 @@ img {
   pointer-events: none;
 }
 
+/* Colourways, listed inside the photo area so the choice sits with the photos. */
+.qv-versions {
+  position: absolute;
+  left: 12px;
+  bottom: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  z-index: 4;
+}
+
+.qv-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.qv-version:hover {
+  background: var(--white);
+}
+
+.qv-version.is-active {
+  border-color: var(--navy);
+}
+
+.qv-version:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+}
+
+.qv-version__swatch {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(15, 39, 71, 0.25);
+  border-radius: 50%;
+}
+
 /* The dots sit on a light chip so they stay legible over any product photo. */
 .qv-dots {
   position: absolute;
@@ -1443,6 +1491,14 @@ img {
   font-size: 1.1rem;
   font-weight: 600;
   margin-bottom: 24px;
+}
+
+.qv-info__version {
+  margin: -14px 0 22px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(26, 26, 26, 0.55);
 }
 
 .qv-info__desc {

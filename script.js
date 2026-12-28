@@ -2,56 +2,71 @@
 'use strict';
 
 /* ================= PRODUCT DATA =================
-   Every product opens a four page gallery. Page n uses the nth entry of
-   `gallery`, falling back to `image`. Only one photo exists per tee right now,
-   so all four pages show that photo; put real front / back / detail shots into
-   `gallery` and they take over page by page, no other change needed. */
+   Four tees, each in its own set of colourways. Every colourway holds its own
+   photos, so choosing "Black" in the gallery shows the black tee rather than a
+   recoloured version of another one. Each colourway has four pages: page n uses
+   the nth entry of `gallery`, falling back to `image`. While both are empty the
+   page shows the tee's initial on the neutral placeholder. */
 const QV_PAGE_COUNT = 4;
+
+const VERSIONS = {
+  white: { label: "White", swatch: "#ffffff" },
+  black: { label: "Black", swatch: "#15171b" },
+  grey:  { label: "Grey",  swatch: "#8d939b" },
+  blue:  { label: "Blue",  swatch: "#2f4f9e" }
+};
 
 const PRODUCTS = [
   {
-    name: "Walk by Faith",
+    name: "Victorious in Christ T-Shirt",
     price: "Rp 175.000",
     tag: "",
-    image: "",
-    gallery: []
+    versions: [
+      { key: "white", image: "", gallery: [] },
+      { key: "black", image: "", gallery: [] }
+    ]
   },
   {
-    name: "Jesus Loves You Tee",
+    name: "\"Jesus Loves You\" T-Shirt",
     price: "Rp 175.000",
     tag: "",
-    image: "",
-    gallery: []
+    versions: [
+      { key: "blue", image: "", gallery: [] },
+      { key: "grey", image: "", gallery: [] },
+      { key: "black", image: "", gallery: [] }
+    ]
   },
   {
-    name: "Rooted in Christ Tee",
+    name: "Rooted in Christ T-Shirt",
     price: "Rp 175.000",
     tag: "",
-    image: "",
-    gallery: []
+    versions: [
+      { key: "white", image: "", gallery: [] },
+      { key: "black", image: "", gallery: [] }
+    ]
   },
   {
-    name: "Romans 8:37 Tee",
+    name: "Walk by Faith T-Shirt",
     price: "Rp 175.000",
     tag: "",
-    image: "",
-    gallery: []
-  },
-  {
-    name: "Faith Over Fear Tee",
-    price: "Rp 175.000",
-    tag: "",
-    image: "",
-    gallery: []
-  },
-  {
-    name: "Colossians 3:2 Tee",
-    price: "Rp 175.000",
-    tag: "",
-    image: "",
-    gallery: []
+    versions: [
+      { key: "white", image: "", gallery: [] },
+      { key: "black", image: "", gallery: [] }
+    ]
   },
 ];
+
+/* The card, search results and bag show the first photo that actually exists,
+   whichever colourway it belongs to. */
+function primaryImage(product) {
+  const versions = product.versions || [];
+  for (const version of versions) {
+    if (version.image) return version.image;
+    const shot = version.gallery.find(Boolean);
+    if (shot) return shot;
+  }
+  return "";
+}
 
 /* ======= Safe DOM references ======= */
 const dropGrid = document.getElementById("dropGrid");
@@ -66,6 +81,8 @@ const qvOverlay = document.getElementById("qvOverlay");
 const qvSlidesEl = document.getElementById("qvSlides");
 const qvDotsEl = document.getElementById("qvDots");
 const qvCounter = document.getElementById("qvCounter");
+const qvVersionsEl = document.getElementById("qvVersions");
+const qvVersionLine = document.getElementById("qvVersionLine");
 const qvPrev = document.getElementById("qvPrev");
 const qvNext = document.getElementById("qvNext");
 const qvClose = document.getElementById("qvClose");
@@ -102,6 +119,12 @@ function escapeHtml(value) {
 }
 function disableBodyScroll() { document.body.style.overflow = "hidden"; }
 function enableBodyScroll() { document.body.style.overflow = ""; }
+/* A name like "Jesus Loves You" starts with a quote, so the placeholder takes
+   the first character that is actually a letter. */
+function placeholderLetter(name) {
+  const match = String(name || "C").match(/[a-z0-9]/i);
+  return match ? match[0].toUpperCase() : "C";
+}
 
 /* Ensure overlays closed at load */
 (function closeOverlaysOnLoad(){
@@ -119,7 +142,7 @@ if (dropGrid) {
   dropGrid.innerHTML = PRODUCTS.map((p,i) => `
     <div class="product-card reveal" data-index="${i}">
       <div class="product-card__media">
-        ${p.image ? `<img class="product-card__img" src="${p.image}" alt="${p.name}">` : `<div class="product-card__bg"></div><div class="product-card__letter">${p.name.charAt(0)}</div>`}
+        ${primaryImage(p) ? `<img class="product-card__img" src="${primaryImage(p)}" alt="${p.name}">` : `<div class="product-card__bg"></div><div class="product-card__letter">${placeholderLetter(p.name)}</div>`}
         ${p.tag ? `<span class="product-card__tag">${p.tag}</span>` : ""}
         <button class="product-card__quickview eyebrow" data-index="${i}">Quick View</button>
       </div>
@@ -274,26 +297,68 @@ viewAllBtn && viewAllBtn.addEventListener("click", (e) => {
   scrollToSection("shop");
 });
 
-/* ======= Quick View (kept) ======= */
-let currentSlides = [], currentSlide = 0, currentProductIndex = 0;
+/* ======= Quick View ======= */
+let currentSlides = [], currentSlide = 0, currentProductIndex = 0, currentVersionIndex = 0;
 function buildSlide(src, altText) {
   if (src) return `<div class="qv-slide"><img src="${src}" alt="${altText || ""}"></div>`;
-  const initial = (altText || "C").trim().charAt(0).toUpperCase();
-  return `<div class="qv-slide"><div class="qv-slide__placeholder"><div class="qv-slide__letter">${initial}</div></div></div>`;
+  return `<div class="qv-slide"><div class="qv-slide__placeholder"><div class="qv-slide__letter">${placeholderLetter(altText)}</div></div></div>`;
 }
-/* The four pages of a product: its gallery shots first, then the main photo. */
-function qvPages(p) {
-  return Array.from({ length: QV_PAGE_COUNT }, (_, page) => p.gallery[page] || p.image || "");
+/* The four pages of one colourway: its gallery shots first, then its main photo. */
+function qvPages(version) {
+  return Array.from({ length: QV_PAGE_COUNT }, (_, page) => version.gallery[page] || version.image || "");
+}
+function renderQvSlides(p) {
+  if (!qvSlidesEl) return;
+  qvSlidesEl.innerHTML = currentSlides.map(src => buildSlide(src, p.name)).join("");
+  updateQVSlidePosition();
+}
+function renderQvDots() {
+  if (!qvDotsEl) return;
+  qvDotsEl.innerHTML = currentSlides.map((_, i) =>
+    `<button type="button" class="qv-dot${i === currentSlide ? " is-active" : ""}" data-i="${i}" aria-label="Go to page ${i+1} of ${currentSlides.length}"></button>`
+  ).join("");
+}
+function renderVersionChips(p) {
+  if (!qvVersionsEl) return;
+  qvVersionsEl.innerHTML = (p.versions || []).map((version, i) => {
+    const meta = VERSIONS[version.key] || { label: version.key, swatch: "transparent" };
+    const active = i === currentVersionIndex;
+    return `<button type="button" class="qv-version${active ? " is-active" : ""}" data-version-index="${i}" aria-pressed="${active}">` +
+      `<span class="qv-version__swatch" style="background:${meta.swatch}"></span>${meta.label}</button>`;
+  }).join("");
+}
+function updateQVVersionLine(p) {
+  if (!qvVersionLine) return;
+  const version = (p.versions || [])[currentVersionIndex];
+  const meta = version ? VERSIONS[version.key] : null;
+  qvVersionLine.textContent = meta ? `${meta.label} version` : "";
+}
+function showVersion(index) {
+  const p = PRODUCTS[currentProductIndex];
+  const version = (p.versions || [])[index];
+  if (!version) return;
+  currentVersionIndex = index;
+  currentSlides = qvPages(version);
+  currentSlide = Math.min(currentSlide, currentSlides.length - 1);
+  qvVersionsEl && qvVersionsEl.querySelectorAll(".qv-version").forEach((btn, i) => {
+    const active = i === index;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  updateQVVersionLine(p);
+  renderQvSlides(p);
+  renderQvDots();
 }
 function renderQV(index) {
   const p = PRODUCTS[index];
   currentProductIndex = index;
-  currentSlides = qvPages(p);
+  currentVersionIndex = 0;
+  currentSlides = qvPages(p.versions[0]);
   currentSlide = 0;
-  qvSlidesEl && (qvSlidesEl.innerHTML = currentSlides.map(src => buildSlide(src, p.name)).join(""));
-  qvDotsEl && (qvDotsEl.innerHTML = currentSlides.map((_,i) =>
-    `<button type="button" class="qv-dot${i===0?" is-active":""}" data-i="${i}" aria-label="Go to page ${i+1} of ${currentSlides.length}"></button>`
-  ).join(""));
+  renderVersionChips(p);
+  updateQVVersionLine(p);
+  renderQvSlides(p);
+  renderQvDots();
   qvPrev && (qvPrev.style.display = "");
   qvNext && (qvNext.style.display = "");
   qvTag && (qvTag.textContent = p.tag || "Cross Culture");
@@ -321,6 +386,13 @@ qvNext && qvNext.addEventListener("click", () => qvGo(1));
 qvClose && qvClose.addEventListener("click", closeQV);
 qvOverlay && qvOverlay.addEventListener("click", (e) => { if (e.target === qvOverlay) closeQV(); });
 qvDotsEl && qvDotsEl.addEventListener("click", (e) => { const dot = e.target.closest(".qv-dot"); if (!dot) return; currentSlide = Number(dot.dataset.i); updateQVSlidePosition(); });
+
+/* Switching colourway swaps in that colourway's photos, staying on the same page. */
+qvVersionsEl && qvVersionsEl.addEventListener("click", (e) => {
+  const chip = e.target.closest(".qv-version");
+  if (!chip) return;
+  showVersion(Number(chip.dataset.versionIndex));
+});
 
 /* Keyboard control while the gallery is open. */
 document.addEventListener("keydown", (e) => {
@@ -371,7 +443,7 @@ function renderSearchResults(query) {
   if (matches.length === 0) { searchResults.innerHTML = `<div class="search-panel__empty">No products match "${escapeHtml(query)}".</div>`; return; }
   searchResults.innerHTML = matches.map(({p,i}) => `
     <div class="search-result" data-index="${i}">
-      <div class="search-result__media">${p.image?`<img src="${p.image}" alt="${p.name}">`:''}</div>
+      <div class="search-result__media">${primaryImage(p)?`<img src="${primaryImage(p)}" alt="${p.name}">`:''}</div>
       <div><div class="search-result__name">${p.name}</div><div class="search-result__price">${p.price}</div></div>
     </div>
   `).join("");
@@ -410,7 +482,7 @@ function renderCart() {
   cartBody.innerHTML = cart.map(c => {
     const p = PRODUCTS[c.index];
     const lineTotal = priceToNumber(p.price) * c.qty;
-    return `<div class="cart-item"><div class="cart-item__media">${p.image?`<img src="${p.image}" alt="${p.name}">`:''}</div><div class="cart-item__info"><div><div class="cart-item__name">${p.name}</div><div class="cart-item__price">${formatRupiah(lineTotal)}</div></div><div class="cart-item__row"><div class="cart-item__qty"><button data-action="dec" data-index="${c.index}">−</button><span>${c.qty}</span><button data-action="inc" data-index="${c.index}">+</button></div><span class="cart-item__remove" data-action="remove" data-index="${c.index}">Remove</span></div></div></div>`;
+    return `<div class="cart-item"><div class="cart-item__media">${primaryImage(p)?`<img src="${primaryImage(p)}" alt="${p.name}">`:''}</div><div class="cart-item__info"><div><div class="cart-item__name">${p.name}</div><div class="cart-item__price">${formatRupiah(lineTotal)}</div></div><div class="cart-item__row"><div class="cart-item__qty"><button data-action="dec" data-index="${c.index}">−</button><span>${c.qty}</span><button data-action="inc" data-index="${c.index}">+</button></div><span class="cart-item__remove" data-action="remove" data-index="${c.index}">Remove</span></div></div></div>`;
   }).join("");
   const subtotal = cart.reduce((s,c)=> s + priceToNumber(PRODUCTS[c.index].price)*c.qty, 0);
   cartFooter.innerHTML = `<div class="cart-drawer__subtotal"><span>Subtotal</span><strong>${formatRupiah(subtotal)}</strong></div><button class="btn btn--navy" style="width:100%;" id="checkoutBtn">Checkout</button>`;
@@ -442,7 +514,7 @@ function renderCheckout(){
   if (!cartBody || !cartFooter) return;
   if (!cart || cart.length === 0) { cartView="bag"; renderCart(); return; }
   const { subtotal, shipping, total } = calculateTotals();
-  const itemsHtml = cart.map(c=>{ const p=PRODUCTS[c.index]; const sel = (checkoutSelections[c.index] && checkoutSelections[c.index].size) || ""; return `<div class="checkout-item" data-index="${c.index}"><div style="display:flex;gap:12px;align-items:center;"><div style="width:64px;height:64px;flex:0 0 64px">${p.image?`<img src="${p.image}" alt="${p.name}" style="width:64px;height:64px;object-fit:cover;border-radius:6px;">`:''}</div><div style="flex:1;"><div style="font-weight:600">${p.name}</div><div class="small">${formatRupiah(priceToNumber(p.price))} × ${c.qty}</div><div style="margin-top:8px;"><label class="small" style="display:block;margin-bottom:6px;">Size</label><select class="size-select" data-index="${c.index}"><option value="">Choose size</option><option value="S" ${sel==="S"?"selected":""}>S</option><option value="M" ${sel==="M"?"selected":""}>M</option><option value="L" ${sel==="L"?"selected":""}>L</option><option value="XL" ${sel==="XL"?"selected":""}>XL</option><option value="XXL" ${sel==="XXL"?"selected":""}>XXL</option></select></div></div></div></div>`; }).join("");
+  const itemsHtml = cart.map(c=>{ const p=PRODUCTS[c.index]; const sel = (checkoutSelections[c.index] && checkoutSelections[c.index].size) || ""; return `<div class="checkout-item" data-index="${c.index}"><div style="display:flex;gap:12px;align-items:center;"><div style="width:64px;height:64px;flex:0 0 64px">${primaryImage(p)?`<img src="${primaryImage(p)}" alt="${p.name}" style="width:64px;height:64px;object-fit:cover;border-radius:6px;">`:''}</div><div style="flex:1;"><div style="font-weight:600">${p.name}</div><div class="small">${formatRupiah(priceToNumber(p.price))} × ${c.qty}</div><div style="margin-top:8px;"><label class="small" style="display:block;margin-bottom:6px;">Size</label><select class="size-select" data-index="${c.index}"><option value="">Choose size</option><option value="S" ${sel==="S"?"selected":""}>S</option><option value="M" ${sel==="M"?"selected":""}>M</option><option value="L" ${sel==="L"?"selected":""}>L</option><option value="XL" ${sel==="XL"?"selected":""}>XL</option><option value="XXL" ${sel==="XXL"?"selected":""}>XXL</option></select></div></div></div></div>`; }).join("");
   const savedCustomer = checkoutSelections.__customer || {};
   const customerFormHtml = `<form id="customerForm" class="checkout-form"><input type="text" id="custName" placeholder="Full name" value="${escapeHtml(savedCustomer.name || "")}" required><input type="tel" id="custPhone" placeholder="Phone number" value="${escapeHtml(savedCustomer.phone || "")}" required><input type="email" id="custEmail" placeholder="Email (optional)" value="${escapeHtml(savedCustomer.email || "")}"><input type="text" id="custAddress" placeholder="Address (street, number)" value="${escapeHtml(savedCustomer.address || "")}" required><input type="text" id="custCity" placeholder="City" value="${escapeHtml(savedCustomer.city || "")}" required><input type="text" id="custPostal" placeholder="Postal code" value="${escapeHtml(savedCustomer.postal || "")}" required><textarea id="custNotes" placeholder="Notes (optional)">${escapeHtml(savedCustomer.notes || "")}</textarea></form>`;
   function paymentMethodsHtml(){ return `<div class="payment-methods"><div class="pm-option" data-method="bca"><div><strong>BCA</strong><div class="small">Bank transfer. Details below.</div></div><div>Choose</div></div><div class="pm-option" data-method="gopay"><div><strong>GoPay</strong><div class="small">E-wallet number below</div></div><div>Choose</div></div><div class="pm-option" data-method="qris"><div><strong>QRIS</strong><div class="small">Scan QR to pay</div></div><div>Choose</div></div></div>`; }
