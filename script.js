@@ -300,12 +300,18 @@ viewAllBtn && viewAllBtn.addEventListener("click", (e) => {
 /* ======= Quick View ======= */
 let currentSlides = [], currentSlide = 0, currentProductIndex = 0, currentVersionIndex = 0;
 function buildSlide(src, altText) {
-  if (src) return `<div class="qv-slide"><img src="${src}" alt="${altText || ""}"></div>`;
+  if (src) {
+    const fit = src.includes("size-chart") ? ' style="object-fit:contain;background:#fff;"' : "";
+    return `<div class="qv-slide"><img src="${src}" alt="${altText || ""}"${fit}></div>`;
+  }
   return `<div class="qv-slide"><div class="qv-slide__placeholder"><div class="qv-slide__letter">${placeholderLetter(altText)}</div></div></div>`;
 }
 /* The four pages of one colourway: its gallery shots first, then its main photo. */
 function qvPages(version) {
-  return Array.from({ length: QV_PAGE_COUNT }, (_, page) => version.gallery[page] || version.image || "");
+  return Array.from({ length: QV_PAGE_COUNT }, (_, page) => {
+    if (page === 3) return version.gallery[3] || version.image || "assets/size-chart.png";
+    return version.gallery[page] || version.image || "";
+  });
 }
 function renderQvSlides(p) {
   if (!qvSlidesEl) return;
