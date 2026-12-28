@@ -2,50 +2,54 @@
 'use strict';
 
 /* ================= PRODUCT DATA =================
-   Use your existing product list. Kept as provided.
-*/
+   Every product opens a four page gallery. Page n uses the nth entry of
+   `gallery`, falling back to `image`. Only one photo exists per tee right now,
+   so all four pages show that photo; put real front / back / detail shots into
+   `gallery` and they take over page by page, no other change needed. */
+const QV_PAGE_COUNT = 4;
+
 const PRODUCTS = [
   {
     name: "Walk by Faith",
     price: "Rp 175.000",
     tag: "",
     image: "",
-    gallery: ["", "", ""]
+    gallery: []
   },
   {
     name: "Jesus Loves You Tee",
     price: "Rp 175.000",
     tag: "",
     image: "",
-    gallery: ["", "", ""]
+    gallery: []
   },
   {
     name: "Rooted in Christ Tee",
     price: "Rp 175.000",
     tag: "",
     image: "",
-    gallery: ["", "", ""]
+    gallery: []
   },
   {
     name: "Romans 8:37 Tee",
     price: "Rp 175.000",
     tag: "",
     image: "",
-    gallery: ["", "", ""]
+    gallery: []
   },
   {
     name: "Faith Over Fear Tee",
     price: "Rp 175.000",
     tag: "",
     image: "",
-    gallery: ["", "", ""]
+    gallery: []
   },
   {
     name: "Colossians 3:2 Tee",
     price: "Rp 175.000",
     tag: "",
     image: "",
-    gallery: ["", "", ""]
+    gallery: []
   },
 ];
 
@@ -61,6 +65,7 @@ const cartHeadTitle = document.getElementById("cartHeadTitle");
 const qvOverlay = document.getElementById("qvOverlay");
 const qvSlidesEl = document.getElementById("qvSlides");
 const qvDotsEl = document.getElementById("qvDots");
+const qvCounter = document.getElementById("qvCounter");
 const qvPrev = document.getElementById("qvPrev");
 const qvNext = document.getElementById("qvNext");
 const qvClose = document.getElementById("qvClose");
@@ -233,20 +238,6 @@ function railStep() {
 railPrev && railPrev.addEventListener("click", () => { dropGrid && dropGrid.scrollBy({ left: -railStep(), behavior: "smooth" }); });
 railNext && railNext.addEventListener("click", () => { dropGrid && dropGrid.scrollBy({ left: railStep(), behavior: "smooth" }); });
 
-/* An arrow at the end of the row has nothing to reach, so it goes quiet
-   instead of sitting there waiting for a click that does nothing. */
-function updateRailArrows() {
-  if (!dropGrid || !railPrev || !railNext) return;
-  const max = dropGrid.scrollWidth - dropGrid.clientWidth;
-  const atStart = dropGrid.scrollLeft <= 1;
-  const atEnd = max <= 1 || dropGrid.scrollLeft >= max - 1;
-  railPrev.disabled = atStart;
-  railNext.disabled = atEnd;
-}
-dropGrid && dropGrid.addEventListener("scroll", updateRailArrows, { passive: true });
-window.addEventListener("resize", updateRailArrows);
-updateRailArrows();
-
 /* The rail only scrolls sideways, so a normal page scroll that happens to start
    over a product photo is handed straight to the window. The rail keeps
    sideways gestures (trackpad swipe, shift+wheel); everything else scrolls the
@@ -281,7 +272,6 @@ viewAllBtn && viewAllBtn.addEventListener("click", (e) => {
   viewAllBtn.classList.toggle("is-active", isGridView);
   viewAllBtn.textContent = isGridView ? "Show Less" : "View All";
   scrollToSection("shop");
-  window.requestAnimationFrame(updateRailArrows);
 });
 
 /* ======= Quick View (kept) ======= */
@@ -291,23 +281,36 @@ function buildSlide(src, altText) {
   const initial = (altText || "C").trim().charAt(0).toUpperCase();
   return `<div class="qv-slide"><div class="qv-slide__placeholder"><div class="qv-slide__letter">${initial}</div></div></div>`;
 }
+/* The four pages of a product: its gallery shots first, then the main photo. */
+function qvPages(p) {
+  return Array.from({ length: QV_PAGE_COUNT }, (_, page) => p.gallery[page] || p.image || "");
+}
 function renderQV(index) {
   const p = PRODUCTS[index];
   currentProductIndex = index;
-  const photos = [p.image, ...p.gallery].filter(Boolean);
-  currentSlides = photos.length ? photos : [""];
+  currentSlides = qvPages(p);
   currentSlide = 0;
-  const hasSeveral = currentSlides.length > 1;
   qvSlidesEl && (qvSlidesEl.innerHTML = currentSlides.map(src => buildSlide(src, p.name)).join(""));
-  qvDotsEl && (qvDotsEl.innerHTML = hasSeveral ? currentSlides.map((_,i) => `<span class="qv-dot ${i===0?"is-active":""}" data-i="${i}"></span>`).join("") : "");
-  qvPrev && (qvPrev.style.display = hasSeveral ? "" : "none");
-  qvNext && (qvNext.style.display = hasSeveral ? "" : "none");
+  qvDotsEl && (qvDotsEl.innerHTML = currentSlides.map((_,i) =>
+    `<button type="button" class="qv-dot${i===0?" is-active":""}" data-i="${i}" aria-label="Go to page ${i+1} of ${currentSlides.length}"></button>`
+  ).join(""));
+  qvPrev && (qvPrev.style.display = "");
+  qvNext && (qvNext.style.display = "");
   qvTag && (qvTag.textContent = p.tag || "Cross Culture");
   qvName && (qvName.textContent = p.name);
   qvPrice && (qvPrice.textContent = p.price);
   qvDesc && (qvDesc.textContent = "Premium heavyweight cotton, built for everyday wear.");
+  updateQVSlidePosition();
 }
-function updateQVSlidePosition() { qvSlidesEl && (qvSlidesEl.style.transform = `translateX(-${currentSlide*100}%)`); qvDotsEl && qvDotsEl.querySelectorAll(".qv-dot").forEach((d,i)=>d.classList.toggle("is-active", i===currentSlide)); }
+function updateQVSlidePosition() {
+  qvSlidesEl && (qvSlidesEl.style.transform = `translateX(-${currentSlide*100}%)`);
+  qvDotsEl && qvDotsEl.querySelectorAll(".qv-dot").forEach((d,i) => {
+    const active = i === currentSlide;
+    d.classList.toggle("is-active", active);
+    d.setAttribute("aria-current", active ? "true" : "false");
+  });
+  qvCounter && (qvCounter.textContent = `${currentSlide + 1} / ${currentSlides.length}`);
+}
 function qvGo(delta){ const total = currentSlides.length; currentSlide = (currentSlide + delta + total) % total; updateQVSlidePosition(); }
 function openQV(index){ renderQV(index); qvOverlay && (qvOverlay.classList.add("is-open"), disableBodyScroll()); }
 function closeQV(){ qvOverlay && (qvOverlay.classList.remove("is-open"), enableBodyScroll()); }
@@ -318,6 +321,14 @@ qvNext && qvNext.addEventListener("click", () => qvGo(1));
 qvClose && qvClose.addEventListener("click", closeQV);
 qvOverlay && qvOverlay.addEventListener("click", (e) => { if (e.target === qvOverlay) closeQV(); });
 qvDotsEl && qvDotsEl.addEventListener("click", (e) => { const dot = e.target.closest(".qv-dot"); if (!dot) return; currentSlide = Number(dot.dataset.i); updateQVSlidePosition(); });
+
+/* Keyboard control while the gallery is open. */
+document.addEventListener("keydown", (e) => {
+  if (!qvOverlay || !qvOverlay.classList.contains("is-open")) return;
+  if (e.key === "Escape") { closeQV(); return; }
+  if (e.key === "ArrowRight") { qvGo(1); return; }
+  if (e.key === "ArrowLeft") { qvGo(-1); }
+});
 const qvGallery = document.getElementById("qvGallery");
 let touchStartX = 0;
 qvGallery && qvGallery.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
