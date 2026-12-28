@@ -155,10 +155,10 @@ if (galleryGrid) {
   const GALLERY = [
     { label: "", tall: true,  img: "assets/products/walk-by-faith.jpg",    alt: "Cross Culture 'Walk by Faith' tee worn at a playground" },
     { label: "", tall: false, img: "assets/products/jesus-loves-you.jpg",  alt: "Cross Culture 'Jesus Loves You' tee worn outdoors" },
-    { label: "", tall: false, img: "assets/lifestyle-bench-01.jpg", focus: "50% 0%", alt: "Cross Culture 'Rooted in Christ' tee in black, worn seated on a bench against tropical plants" },
+    { label: "", tall: false, img: "assets/lifestyle-bench-01.jpg", focus: "50% 80%", alt: "Cross Culture 'Rooted in Christ' tee in black, worn seated on a bench against tropical plants" },
     { label: "", tall: true,  img: "assets/products/romans-8-37.jpg",      alt: "Cross Culture 'Romans 8:37' tee worn beside a garden" },
-    { label: "", tall: false, img: "assets/lifestyle-fence-01.jpg", focus: "50% 0%", alt: "Two friends in Cross Culture tees against a green fence and garden plants in Jakarta" },
-    { label: "", tall: false, img: "assets/lifestyle-swings-01.jpg", focus: "50% 70%", alt: "Two friends in Cross Culture tees on the playground swings at dusk" },
+    { label: "", tall: false, img: "assets/lifestyle-fence-01.jpg", focus: "50% 60%", alt: "Two friends in Cross Culture tees against a green fence and garden plants in Jakarta" },
+    { label: "", tall: false, img: "assets/lifestyle-swings-01.jpg", focus: "50% 80%", alt: "Two friends in Cross Culture tees on the playground swings at dusk" },
   ];
   const placeholder = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
   galleryGrid.innerHTML = GALLERY.map(g => `
