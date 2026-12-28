@@ -533,21 +533,38 @@ img {
   opacity: 0.6;
 }
 
-/* ---- SHOP: horizontal scroll-snap rail ---- */
+/* ---- SHOP: horizontal scroll-snap rail ----
+   The rail scrolls sideways only. Clipping the vertical axis is what keeps a
+   page scroll smooth: with overflow-y left visible the browser turns it into a
+   vertical scrollport as well, so any overflow inside the cards makes the rail
+   swallow the first scroll gesture made over a product photo.
+   Columns are sized to leave the next card peeking in at the right edge, so the
+   row reads as something you swipe through rather than a complete set. */
 .shop-rail-outer {
   position: relative;
 }
 
 .drop-grid {
+  --rail-gap: 22px;
+  --rail-peek: 40px;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 78%;
-  gap: 22px;
+  gap: var(--rail-gap);
   overflow-x: auto;
+  overflow-y: clip;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   padding-bottom: 8px;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+/* Older engines without per-axis clipping still get the right shape. */
+@supports not (overflow: clip) {
+  .drop-grid {
+    overflow-y: hidden;
+  }
 }
 
 .drop-grid::-webkit-scrollbar {
@@ -558,16 +575,19 @@ img {
   scroll-snap-align: start;
 }
 
+/* Columns are the row width minus the gaps and the peek, split evenly, so every
+   card is a whole card and the next one always shows its left edge. */
 @media (min-width: 640px) {
   .drop-grid {
-    grid-auto-columns: 44%;
+    grid-auto-columns: calc((100% - 2 * var(--rail-gap) - var(--rail-peek)) / 2);
   }
 }
 
 @media (min-width: 1024px) {
   .drop-grid {
-    grid-auto-columns: 26%;
-    gap: 28px;
+    --rail-gap: 28px;
+    --rail-peek: 48px;
+    grid-auto-columns: calc((100% - 3 * var(--rail-gap) - var(--rail-peek)) / 3);
   }
 }
 
@@ -588,8 +608,15 @@ img {
   box-shadow: 0 4px 14px rgba(15, 39, 71, 0.08);
 }
 
-.shop-rail-arrow:hover {
+.shop-rail-arrow:not(:disabled):hover {
   background: var(--beige);
+}
+
+/* Nothing to scroll to in that direction. */
+.shop-rail-arrow:disabled {
+  opacity: 0.28;
+  box-shadow: none;
+  cursor: default;
 }
 
 .shop-rail-arrow--prev {
@@ -606,39 +633,13 @@ img {
   }
 }
 
-.rail-progress {
-  height: 2px;
-  background: rgba(15, 39, 71, 0.1);
-  margin-top: 22px;
-  position: relative;
-  overflow: hidden;
-  transition: opacity 0.2s var(--ease);
-}
-
-.rail-progress__bar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
-  background: var(--navy);
-  width: 25%;
-  transition: transform 0.2s var(--ease), width 0.2s var(--ease);
-}
-
-.rail-progress.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-  height: 0;
-  margin-top: 0;
-}
-
 /* ---- SHOP: "View All" grid mode. Shows every card at once, no horizontal scroll ---- */
 .drop-grid.is-grid-view {
   display: grid;
   grid-auto-flow: row;
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
-  overflow-x: visible;
+  overflow: visible;
   scroll-snap-type: none;
 }
 
@@ -662,6 +663,13 @@ img {
 
 .view-all.is-active {
   opacity: 0.6;
+}
+
+/* Cards in the rail fade in instead of sliding up. A card that starts 24px low
+   is what created the rail's stray vertical overflow in the first place, and
+   inside a sideways rail the slide reads as a wobble anyway. */
+.drop-grid .product-card.reveal {
+  transform: none;
 }
 
 .product-card {
@@ -2754,13 +2762,14 @@ img {
     grid-auto-columns: auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
-    overflow-x: visible;
+    overflow: visible;
     scroll-snap-type: none;
     padding-bottom: 0;
   }
 
+
+
   .shop-rail-arrow,
-  .rail-progress,
   .view-all {
     display: none;
   }

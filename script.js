@@ -80,10 +80,8 @@ const burger = document.getElementById("burgerBtn");
 const mobileMenu = document.getElementById("mobileMenu");
 const railPrev = document.getElementById("railPrev");
 const railNext = document.getElementById("railNext");
-const railProgressBar = document.getElementById("railProgressBar");
 const viewAllBtn = document.getElementById("viewAllBtn");
 const shopRailOuter = document.getElementById("shopRailOuter");
-const railProgress = document.getElementById("railProgress");
 const bagBtn = document.getElementById("bagBtn");
 const bagBtnMobile = document.getElementById("bagBtnMobile");
 const cartClose = document.getElementById("cartClose");
@@ -223,23 +221,56 @@ try {
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 } catch(e){}
 
-/* ======= Shop rail controls (restored) ======= */
+/* ======= Shop rail controls ======= */
+/* One card plus the gap actually in use, read from CSS so the buttons stay
+   locked to the card edges at every breakpoint. */
 function railStep() {
   const card = dropGrid && dropGrid.querySelector(".product-card");
-  return card ? card.getBoundingClientRect().width + 22 : 300;
+  if (!card) return 300;
+  const gap = parseFloat(getComputedStyle(dropGrid).columnGap) || 0;
+  return card.getBoundingClientRect().width + gap;
 }
 railPrev && railPrev.addEventListener("click", () => { dropGrid && dropGrid.scrollBy({ left: -railStep(), behavior: "smooth" }); });
 railNext && railNext.addEventListener("click", () => { dropGrid && dropGrid.scrollBy({ left: railStep(), behavior: "smooth" }); });
-function updateRailProgress() {
-  if (!dropGrid || !railProgressBar) return;
+
+/* An arrow at the end of the row has nothing to reach, so it goes quiet
+   instead of sitting there waiting for a click that does nothing. */
+function updateRailArrows() {
+  if (!dropGrid || !railPrev || !railNext) return;
   const max = dropGrid.scrollWidth - dropGrid.clientWidth;
-  const pct = max > 0 ? (dropGrid.scrollLeft / max) : 0;
-  const barWidth = Math.max(15, 100 / Math.max(1, PRODUCTS.length));
-  railProgressBar.style.width = barWidth + "%";
-  railProgressBar.style.transform = `translateX(${pct * 100}%)`;
+  const atStart = dropGrid.scrollLeft <= 1;
+  const atEnd = max <= 1 || dropGrid.scrollLeft >= max - 1;
+  railPrev.disabled = atStart;
+  railNext.disabled = atEnd;
 }
-dropGrid && dropGrid.addEventListener("scroll", updateRailProgress, { passive: true });
-updateRailProgress();
+dropGrid && dropGrid.addEventListener("scroll", updateRailArrows, { passive: true });
+window.addEventListener("resize", updateRailArrows);
+updateRailArrows();
+
+/* The rail only scrolls sideways, so a normal page scroll that happens to start
+   over a product photo is handed straight to the window. The rail keeps
+   sideways gestures (trackpad swipe, shift+wheel); everything else scrolls the
+   page as if the photo were not there, with no pause and no lost gesture. */
+function pageScrollBy(deltaY) {
+  const root = document.documentElement;
+  const previous = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto"; // ignore the page-wide smooth scroll here
+  window.scrollBy(0, deltaY);
+  root.style.scrollBehavior = previous;
+}
+
+function handleRailWheel(event) {
+  if (!dropGrid || event.ctrlKey) return;                        // ctrl+wheel is browser zoom
+  if (dropGrid.scrollWidth <= dropGrid.clientWidth) return;      // not a rail right now (phone grid, View All)
+  if (event.shiftKey) return;                                    // shift+wheel means "scroll sideways"
+  if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;   // sideways trackpad swipe belongs to the rail
+
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+  event.preventDefault();
+  pageScrollBy(event.deltaY * unit);
+}
+
+dropGrid && dropGrid.addEventListener("wheel", handleRailWheel, { passive: false });
 
 let isGridView = false;
 viewAllBtn && viewAllBtn.addEventListener("click", (e) => {
@@ -247,10 +278,10 @@ viewAllBtn && viewAllBtn.addEventListener("click", (e) => {
   isGridView = !isGridView;
   dropGrid && dropGrid.classList.toggle("is-grid-view", isGridView);
   shopRailOuter && shopRailOuter.classList.toggle("is-grid-view", isGridView);
-  railProgress && railProgress.classList.toggle("is-hidden", isGridView);
   viewAllBtn.classList.toggle("is-active", isGridView);
   viewAllBtn.textContent = isGridView ? "Show Less" : "View All";
   scrollToSection("shop");
+  window.requestAnimationFrame(updateRailArrows);
 });
 
 /* ======= Quick View (kept) ======= */
@@ -627,4 +658,3 @@ newsletterForm && newsletterForm.addEventListener("submit", (e) => {
 enableBodyScroll();
 renderCart();
 updateBagBadge();
-updateRailProgress();
