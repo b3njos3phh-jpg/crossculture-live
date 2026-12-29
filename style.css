@@ -737,8 +737,55 @@ img {
   display: none;
 }
 
-.view-all.is-active {
-  opacity: 0.6;
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .sticker-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+}
+
+.sticker-card {
+  cursor: pointer;
+}
+
+.sticker-card__media {
+  aspect-ratio: 1/1;
+  background: var(--beige);
+  border: 2px solid rgba(15, 39, 71, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: transform 0.3s var(--ease);
+}
+
+.sticker-card:hover .sticker-card__media {
+  transform: scale(1.04);
+}
+
+.sticker-card__letter {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  font-size: 3rem;
+  color: rgba(15, 39, 71, 0.2);
+}
+
+.sticker-card__name {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.sticker-card__price {
+  color: var(--navy);
+  font-size: 0.85rem;
+  margin-top: 4px;
 }
 
 /* Cards in the rail fade in instead of sliding up. A card that starts 24px low
