@@ -221,7 +221,14 @@ document.querySelectorAll('.footer-link').forEach(link => {
     scrollToSection(target);
   });
 });
-if (burger) burger.addEventListener("click", () => { burger.classList.toggle("is-open"); mobileMenu && mobileMenu.classList.toggle("is-open"); });
+document.querySelectorAll('.hero .btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const href = btn.getAttribute('href');
+    const target = href ? href.replace('#','') : btn.getAttribute('data-target');
+    if (target) scrollToSection(target);
+  });
+});
 
 /* ======= Nav writing contrast =======
    The header floats over dark and light sections in turn, so its text flips
@@ -775,9 +782,9 @@ if (stickerViewAllBtn) {
   stickerViewAllBtn.addEventListener("click", () => {
     const grid = document.getElementById("stickerGrid");
     if (!grid) return;
+    const rail = grid.closest(".shop-rail-outer");
     const on = grid.classList.toggle("is-grid-view");
+    if (rail) rail.classList.toggle("is-grid-view", on);
     stickerViewAllBtn.textContent = on ? "Show Less" : "View All";
   });
 }
-
-const stickerViewAllBtn2 = document.getElementById('stickerViewAllBtn'); if(stickerViewAllBtn2){ stickerViewAllBtn2.addEventListener('click',()=>{ const grid=document.getElementById('stickerGrid'); const rail=document.querySelector('.shop-rail-outer'); if(grid) grid.classList.toggle('is-grid-view'); if(rail) rail.classList.toggle('is-grid-view'); stickerViewAllBtn2.textContent=grid&&grid.classList.contains('is-grid-view')?'Show Less':'View All'; }); }

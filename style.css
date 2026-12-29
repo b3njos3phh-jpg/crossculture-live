@@ -140,48 +140,27 @@ img {
   display: flex;
   align-items: center;
   color: var(--white);
-  gap: 2px;
-}
-
-.logo__cross,
-.logo__culture {
-  font-family: 'Manrope', sans-serif;
-  font-size: 1.2rem;
-  letter-spacing: -0.01em;
-  line-height: 1;
-}
-
-.logo__cross {
-  font-weight: 800;
-  color: var(--white);
-}
-
-.logo__culture {
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.nav.is-scrolled .logo__cross {
-  color: var(--ink);
-}
-
-.nav.is-scrolled .logo__culture {
-  color: rgba(26, 26, 26, 0.75);
-}
-
-@media (min-width: 1024px) {
-  .logo__cross,
-  .logo__culture {
-    font-size: 1.4rem;
-  }
 }
 
 .nav__logo-img {
-  display: none;
+  display: block;
+  height: 36px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: filter 0.3s var(--ease);
 }
 
+/* Over light sections the mint mark is flattened to ink. */
 .nav.is-scrolled .nav__logo-img {
-  filter: none;
+  filter: brightness(0);
+}
+
+@media (min-width: 1024px) {
+  .nav__logo-img {
+    height: 52px;
+  }
 }
 
 .nav__links {
@@ -530,6 +509,25 @@ img {
   transform: scale(0.97);
 }
 
+@keyframes btn-press {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+.newsletter .btn--navy:active {
+  animation: btn-press 0.16s var(--ease);
+}
+
+.hero .btn {
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
+}
+.hero .btn:active {
+  animation: btn-press 0.16s var(--ease);
+}
+
 .btn__ripple {
   position: absolute;
   border-radius: 50%;
@@ -703,6 +701,26 @@ img {
   right: -24px;
 }
 
+@keyframes rail-arrow-prev {
+  0% { transform: translateY(-50%) translateX(0) scale(1); }
+  50% { transform: translateY(-50%) translateX(-2px) scale(0.96); }
+  100% { transform: translateY(-50%) translateX(0) scale(1); }
+}
+
+@keyframes rail-arrow-next {
+  0% { transform: translateY(-50%) translateX(0) scale(1); }
+  50% { transform: translateY(-50%) translateX(2px) scale(0.96); }
+  100% { transform: translateY(-50%) translateX(0) scale(1); }
+}
+
+.shop-rail-arrow--prev:active {
+  animation: rail-arrow-prev 0.16s var(--ease);
+}
+
+.shop-rail-arrow--next:active {
+  animation: rail-arrow-next 0.16s var(--ease);
+}
+
 @media (max-width: 639px) {
   .shop-rail-arrow {
     display: none;
@@ -737,18 +755,7 @@ img {
   display: none;
 }
 
-.sticker-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
 
-@media (min-width: 640px) {
-  .sticker-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-  }
-}
 
 .sticker-card {
   cursor: pointer;
@@ -780,6 +787,12 @@ img {
 .sticker-card__name {
   font-weight: 600;
   font-size: 0.85rem;
+}
+
+.sticker-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .sticker-card__price {
@@ -3019,7 +3032,7 @@ img {
     padding: 24px 20px;
   }
 
-  .qv-close,
+.qv-close,
   .qv-arrow {
     width: 44px;
     height: 44px;
@@ -3035,12 +3048,72 @@ img {
   }
 }
 
-.sticker-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 200px; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; } .sticker-grid::-webkit-scrollbar { display: none; } .sticker-card { scroll-snap-align: start; }
+/* ---- STICKERS: horizontal rail by default ---- */
+.sticker-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 200px;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: clip;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
 
-.sticker-card { width: 200px; } .sticker-card__media { width: 200px; height: 200px; }
+.sticker-grid::-webkit-scrollbar {
+  display: none;
+}
 
-.sticker-card:first-child .sticker-card__img { transform: scale(1.4); }
+.sticker-card {
+  width: 200px;
+  scroll-snap-align: start;
+}
 
-.sticker-grid.is-grid-view { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; overflow: visible; } .sticker-card { width: auto; }
+.sticker-card__media {
+  width: 100%;
+  height: auto;
+}
 
-.sticker-rail-outer.is-grid-view .shop-rail-arrow { display: none; }
+
+
+/* ---- STICKERS: "View All" grid mode. Equal boxes, no horizontal scroll ---- */
+.sticker-grid.is-grid-view {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  overflow: visible;
+  scroll-snap-type: none;
+  padding-bottom: 0;
+}
+
+.sticker-grid.is-grid-view .sticker-card {
+  width: auto;
+  max-width: none;
+}
+
+.sticker-grid.is-grid-view .sticker-card__media {
+  width: 100%;
+  height: auto;
+}
+
+.sticker-rail-outer.is-grid-view .shop-rail-arrow {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .sticker-grid.is-grid-view {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sticker-grid.is-grid-view {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+}

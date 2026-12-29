@@ -123,3 +123,7 @@ symbol removed from scripture
 Ripple animation on hero buttons
 Fence image focus at 50% 35%
 Jesus Loves You image focus at 50% 40%
+
+
+IMPORTANT
+So the sticker section is missing cart system like Featured this Season.
