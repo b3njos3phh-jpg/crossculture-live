@@ -696,11 +696,11 @@ img {
 }
 
 .shop-rail-arrow--prev {
-  left: -6px;
+  left: -24px;
 }
 
 .shop-rail-arrow--next {
-  right: -6px;
+  right: -24px;
 }
 
 @media (max-width: 639px) {
@@ -3034,3 +3034,13 @@ img {
     font-size: 16px;
   }
 }
+
+.sticker-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 200px; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; } .sticker-grid::-webkit-scrollbar { display: none; } .sticker-card { scroll-snap-align: start; }
+
+.sticker-card { width: 200px; } .sticker-card__media { width: 200px; height: 200px; }
+
+.sticker-card:first-child .sticker-card__img { transform: scale(1.4); }
+
+.sticker-grid.is-grid-view { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; overflow: visible; } .sticker-card { width: auto; }
+
+.sticker-rail-outer.is-grid-view .shop-rail-arrow { display: none; }

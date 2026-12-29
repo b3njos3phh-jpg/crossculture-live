@@ -763,3 +763,21 @@ newsletterForm && newsletterForm.addEventListener("submit", (e) => {
 enableBodyScroll();
 renderCart();
 updateBagBadge();
+const stickerGrid = document.getElementById("stickerGrid");
+const stickerPrev = document.getElementById("stickerPrev");
+const stickerNext = document.getElementById("stickerNext");
+function stickerStep(){ const card = stickerGrid && stickerGrid.querySelector(".sticker-card"); if(!card) return 220; const gap=parseFloat(getComputedStyle(stickerGrid).columnGap)||0; return card.getBoundingClientRect().width+gap; }
+stickerPrev && stickerPrev.addEventListener("click",()=>{ stickerGrid && stickerGrid.scrollBy({left:-stickerStep(),behavior:"smooth"}); });
+stickerNext && stickerNext.addEventListener("click",()=>{ stickerGrid && stickerGrid.scrollBy({left:stickerStep(),behavior:"smooth"}); });
+
+const stickerViewAllBtn = document.getElementById("stickerViewAllBtn");
+if (stickerViewAllBtn) {
+  stickerViewAllBtn.addEventListener("click", () => {
+    const grid = document.getElementById("stickerGrid");
+    if (!grid) return;
+    const on = grid.classList.toggle("is-grid-view");
+    stickerViewAllBtn.textContent = on ? "Show Less" : "View All";
+  });
+}
+
+const stickerViewAllBtn2 = document.getElementById('stickerViewAllBtn'); if(stickerViewAllBtn2){ stickerViewAllBtn2.addEventListener('click',()=>{ const grid=document.getElementById('stickerGrid'); const rail=document.querySelector('.shop-rail-outer'); if(grid) grid.classList.toggle('is-grid-view'); if(rail) rail.classList.toggle('is-grid-view'); stickerViewAllBtn2.textContent=grid&&grid.classList.contains('is-grid-view')?'Show Less':'View All'; }); }
